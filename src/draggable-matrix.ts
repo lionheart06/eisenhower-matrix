@@ -74,29 +74,30 @@ export class DraggableMatrix {
     const style = document.createElement('style');
     style.textContent = `
       .eisenhower-container {
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         max-width: ${this.size.width};
         margin: 0 auto;
         padding: ${this.size.padding};
-        background-color: #f5f5f5;
+        background-color: #f8f9fa;
         font-size: ${this.size.fontSize};
+        color: #1f1f1f;
       }
       
       .eisenhower-title {
         text-align: center;
-        color: #333;
+        color: #1f1f1f;
         margin-bottom: 30px;
         font-size: ${this.size.titleSize};
+        font-weight: 500;
       }
       
       .eisenhower-matrix {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 10px;
+        gap: 16px;
         margin-bottom: 30px;
-        background: white;
-        border: 2px solid #ddd;
-        border-radius: 8px;
+        background: transparent;
+        border: none;
         overflow: visible;
         position: relative;
         height: ${this.size.height};
@@ -106,87 +107,93 @@ export class DraggableMatrix {
         min-height: ${this.size.quadrantMinHeight};
         max-height: 600px;
         padding: ${this.size.padding};
-        border: 1px solid #e0e0e0;
+        border-radius: 12px;
         position: relative;
-        background: #fafafa;
         overflow: hidden;
         display: flex;
         flex-direction: column;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+        transition: box-shadow 0.3s ease;
       }
       
       .eisenhower-quadrant.drag-over {
-        background-color: #e8f5e8;
-        border-color: #4CAF50;
+        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+        filter: brightness(0.95);
       }
       
       .eisenhower-quadrant-header {
-        font-weight: bold;
-        font-size: 16px;
-        margin-bottom: 10px;
-        padding-bottom: 10px;
-        border-bottom: 2px solid #ddd;
+        font-weight: 500;
+        font-size: 1.25rem;
+        letter-spacing: 0.15px;
+        margin-bottom: 8px;
+        color: #1f1f1f;
+        padding-bottom: 8px;
       }
       
       .eisenhower-quadrant-strategy {
-        font-size: 12px;
-        color: #666;
-        margin-bottom: 15px;
-        font-style: italic;
+        font-size: 0.875rem;
+        color: #444746;
+        margin-bottom: 16px;
+        letter-spacing: 0.25px;
       }
       
       .eisenhower-tasks-container {
         flex: 1;
         overflow-y: auto;
         overflow-x: hidden;
+        padding: 4px; /* Room for task box-shadow */
       }
       
       .eisenhower-quadrant.urgent-important {
-        background: linear-gradient(135deg, #ffebee, #ffcdd2);
+        background-color: #ffebf0; /* Soft Material Red-like */
       }
       
       .eisenhower-quadrant.not-urgent-important {
-        background: linear-gradient(135deg, #e8f5e8, #c8e6c9);
+        background-color: #e8f5e9; /* Soft Material Green-like */
       }
       
       .eisenhower-quadrant.urgent-not-important {
-        background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+        background-color: #fff3e0; /* Soft Material Orange-like */
       }
       
       .eisenhower-quadrant.not-urgent-not-important {
-        background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+        background-color: #f3e5f5; /* Soft Material Purple/Grey */
       }
       
       .eisenhower-task {
         background: white;
-        border: 1px solid #ddd;
-        border-radius: 6px;
+        border: none;
+        border-radius: 8px;
         padding: ${this.size.taskPadding};
-        margin-bottom: 10px;
+        margin-bottom: 12px;
         cursor: move;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        transition: all 0.2s ease;
+        box-shadow: 0 1px 3px 0 rgba(0,0,0,0.1), 0 1px 2px 0 rgba(0,0,0,0.06);
+        transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       }
       
       .eisenhower-task:hover {
-        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
         transform: translateY(-2px);
       }
       
       .eisenhower-task.dragging {
-        opacity: 0.5;
-        transform: rotate(5deg);
+        opacity: 0.8;
+        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+        transform: rotate(3deg) scale(1.02);
       }
       
       .eisenhower-task-title {
-        font-weight: 600;
-        margin-bottom: 5px;
-        color: #333;
+        font-weight: 500;
+        font-size: 1rem;
+        margin-bottom: 4px;
+        color: #1f1f1f;
       }
       
       .eisenhower-task-description {
-        font-size: 14px;
-        color: #666;
-        line-height: 1.4;
+        font-size: 0.875rem;
+        color: #444746;
+        line-height: 1.43;
+        letter-spacing: 0.25px;
       }
       
       .eisenhower-axis-labels {
@@ -200,19 +207,21 @@ export class DraggableMatrix {
       
       .eisenhower-urgent-label, .eisenhower-important-label {
         position: absolute;
-        font-weight: bold;
-        color: #666;
+        font-weight: 500;
+        color: #72777a;
         font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
       }
       
       .eisenhower-urgent-label {
-        top: -25px;
+        top: -30px;
         left: 50%;
         transform: translateX(-50%);
       }
       
       .eisenhower-important-label {
-        left: -80px;
+        left: -90px;
         top: 50%;
         transform: translateY(-50%) rotate(-90deg);
         transform-origin: center;
